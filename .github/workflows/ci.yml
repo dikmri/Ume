@@ -1,0 +1,40 @@
+# CI: push / PR ごとに clippy・テスト・ドキュメント鮮度チェックを実行する。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # eframe / rfd のビルドに必要な Linux 依存パッケージ
+      - name: Linux ビルド依存をインストール
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgtk-3-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            libwayland-dev \
+            libxcb1-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libssl-dev
+
+      - name: clippy（警告をエラー扱い）
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: テスト
+        run: cargo test
+
+      - name: ドキュメント鮮度 + ロケール整合チェック
+        run: cargo run --example gen_docs -- --check

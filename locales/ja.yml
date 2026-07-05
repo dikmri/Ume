@@ -1,0 +1,58 @@
+_version: 1
+
+# 共通
+app.untitled: "無題"
+app.readme_col_operation: "操作"
+app.readme_col_shortcut: "ショートカット"
+app.readme_col_desc: "説明"
+app.install_latest: "現在のバージョン: v%{version}（[GitHub Releases](https://github.com/%{repo}/releases) から取得）"
+app.install_windows: "Windows (PowerShell)"
+app.install_macos: "macOS"
+app.install_macos_note: "未署名バイナリのため、初回は quarantine 属性の解除が必要です。"
+app.install_linux: "Linux"
+app.install_cargo: "ソースからインストール"
+
+# 操作（actions.rs の ACTIONS と 1:1 対応）
+action.new.label: "新規作成"
+action.new.desc: "新しい文書を作成する（未保存の変更があれば確認）"
+action.open.label: "開く"
+action.open.desc: "ファイルを開く（.md / .markdown / .txt）"
+action.save.label: "保存"
+action.save.desc: "上書き保存する（未保存の新規文書は名前を付けて保存になる）"
+action.save_as.label: "名前を付けて保存"
+action.save_as.desc: "保存先を指定して保存する"
+action.view_edit.label: "編集"
+action.view_edit.desc: "エディタのみを表示する"
+action.view_split.label: "分割"
+action.view_split.desc: "エディタとプレビューを左右に並べて表示する"
+action.view_preview.label: "プレビュー"
+action.view_preview.desc: "プレビューのみを表示する"
+action.theme_toggle.label: "テーマ切替"
+action.theme_toggle.desc: "ライト / ダークテーマを切り替える（◐ ボタン）"
+action.language_toggle.label: "言語切替"
+action.language_toggle.desc: "表示言語を日本語 / 英語で切り替える（あ/A ボタン）"
+action.drag_drop.label: "ドラッグ＆ドロップ"
+action.drag_drop.desc: "ウィンドウへファイルをドロップして開く"
+action.update_check.label: "自動アップデート"
+action.update_check.desc: "起動時に新しいバージョンを確認し、あれば ↑ ボタンから更新できる"
+
+# ダイアログ
+dialog.unsaved.title: "Ume - 未保存の変更"
+dialog.unsaved.body: "変更を保存しますか？\nはい: 保存して続行 / いいえ: 破棄して続行 / キャンセル: 「%{action}」を中止"
+dialog.unsaved.body_close: "変更を保存しますか？\nはい: 保存して終了 / いいえ: 破棄して終了 / キャンセル: 終了しない"
+dialog.error.title: "Ume - エラー"
+dialog.error.open_failed: "ファイルを開けませんでした:\n%{error}"
+dialog.error.save_failed: "保存に失敗しました:\n%{error}"
+dialog.update.title: "Ume - アップデート"
+dialog.update.confirm: "新しいバージョン %{version} が利用可能です。今すぐ更新しますか？"
+dialog.update.done: "更新が完了しました。再起動しますか？"
+dialog.update.failed: "更新に失敗しました:\n%{error}"
+
+# ステータスバー
+status.chars_lines: "%{chars} 文字 / %{lines} 行"
+status.encoding: "UTF-8"
+
+# アップデート UI
+update.available_button: "↑ %{version}"
+update.available_tooltip: "新しいバージョン %{version} に更新する"
+update.downloading: "更新をダウンロード中…"

@@ -1,0 +1,124 @@
+# タグ push（v*）で 4 ターゲットをビルドし、GitHub Release を自動作成する。
+#
+# 3 段構成:
+#   1. create-release: タグと Cargo.toml の version の一致を検証し、ドラフトリリースを作成
+#   2. build (matrix):  各ターゲットをビルドしてアセットをアップロード
+#   3. publish:         全ビルド成功後にドラフトを公開
+#
+# アセット命名規約（src/updater.rs の asset_name と一致させること）:
+#   ume-windows-x86_64.exe / ume-linux-x86_64 / ume-macos-aarch64 / ume-macos-x86_64
+#   生バイナリはアプリ内アップデータ用、.zip / .tar.gz は手動ダウンロード用。
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: タグと Cargo.toml の version の一致を検証
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          CARGO_VERSION="$(grep -m1 '^version' Cargo.toml | sed -E 's/version *= *"([^"]+)".*/\1/')"
+          echo "タグ: ${TAG} / Cargo.toml: v${CARGO_VERSION}"
+          if [ "${TAG}" != "v${CARGO_VERSION}" ]; then
+            echo "::error::タグ ${TAG} と Cargo.toml の version v${CARGO_VERSION} が一致しません"
+            exit 1
+          fi
+
+      - name: ドラフトリリースを作成
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" --draft --generate-notes --title "${GITHUB_REF_NAME}"
+
+  build:
+    needs: create-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            asset: ume-windows-x86_64.exe
+            archive: ume-windows-x86_64.zip
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            asset: ume-linux-x86_64
+            archive: ume-linux-x86_64.tar.gz
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            asset: ume-macos-aarch64
+            archive: ume-macos-aarch64.tar.gz
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            asset: ume-macos-x86_64
+            archive: ume-macos-x86_64.tar.gz
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Linux ビルド依存をインストール
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libgtk-3-dev \
+            libxkbcommon-dev \
+            libxkbcommon-x11-dev \
+            libwayland-dev \
+            libxcb1-dev \
+            libxcb-render0-dev \
+            libxcb-shape0-dev \
+            libxcb-xfixes0-dev \
+            libssl-dev
+
+      - name: ターゲットを追加
+        run: rustup target add ${{ matrix.target }}
+
+      - name: リリースビルド
+        run: cargo build --release --target ${{ matrix.target }}
+
+      - name: アセットを準備（生バイナリ + アーカイブ）
+        run: |
+          mkdir -p dist
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            cp "target/${{ matrix.target }}/release/ume.exe" "dist/${{ matrix.asset }}"
+            (cd dist && 7z a "${{ matrix.archive }}" "${{ matrix.asset }}")
+          else
+            cp "target/${{ matrix.target }}/release/ume" "dist/${{ matrix.asset }}"
+            tar -C dist -czf "dist/${{ matrix.archive }}" "${{ matrix.asset }}"
+          fi
+          ls -la dist
+
+      - name: アセットをアップロード
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "${GITHUB_REF_NAME}" \
+            "dist/${{ matrix.asset }}" \
+            "dist/${{ matrix.archive }}" \
+            --clobber
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ドラフトを公開
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release edit "${GITHUB_REF_NAME}" --draft=false

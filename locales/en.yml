@@ -1,0 +1,58 @@
+_version: 1
+
+# Common
+app.untitled: "Untitled"
+app.readme_col_operation: "Operation"
+app.readme_col_shortcut: "Shortcut"
+app.readme_col_desc: "Description"
+app.install_latest: "Current version: v%{version} (downloads are served from [GitHub Releases](https://github.com/%{repo}/releases))"
+app.install_windows: "Windows (PowerShell)"
+app.install_macos: "macOS"
+app.install_macos_note: "The binary is unsigned, so you need to remove the quarantine attribute on first run."
+app.install_linux: "Linux"
+app.install_cargo: "Install from source"
+
+# Actions (1:1 with ACTIONS in actions.rs)
+action.new.label: "New"
+action.new.desc: "Create a new document (asks to confirm if there are unsaved changes)"
+action.open.label: "Open"
+action.open.desc: "Open a file (.md / .markdown / .txt)"
+action.save.label: "Save"
+action.save.desc: "Save the current file (falls back to Save As for a new document)"
+action.save_as.label: "Save As"
+action.save_as.desc: "Save to a chosen location"
+action.view_edit.label: "Edit"
+action.view_edit.desc: "Show the editor only"
+action.view_split.label: "Split"
+action.view_split.desc: "Show the editor and the preview side by side"
+action.view_preview.label: "Preview"
+action.view_preview.desc: "Show the preview only"
+action.theme_toggle.label: "Toggle theme"
+action.theme_toggle.desc: "Switch between light and dark theme (the ◐ button)"
+action.language_toggle.label: "Toggle language"
+action.language_toggle.desc: "Switch the UI language between Japanese and English (the あ/A button)"
+action.drag_drop.label: "Drag & drop"
+action.drag_drop.desc: "Open a file by dropping it onto the window"
+action.update_check.label: "Auto update"
+action.update_check.desc: "Checks for a new version at startup; update via the ↑ button when available"
+
+# Dialogs
+dialog.unsaved.title: "Ume - Unsaved changes"
+dialog.unsaved.body: "Do you want to save your changes?\nYes: save and continue / No: discard and continue / Cancel: abort \"%{action}\""
+dialog.unsaved.body_close: "Do you want to save your changes?\nYes: save and quit / No: discard and quit / Cancel: keep the app open"
+dialog.error.title: "Ume - Error"
+dialog.error.open_failed: "Could not open the file:\n%{error}"
+dialog.error.save_failed: "Failed to save:\n%{error}"
+dialog.update.title: "Ume - Update"
+dialog.update.confirm: "A new version %{version} is available. Update now?"
+dialog.update.done: "Update completed. Restart now?"
+dialog.update.failed: "Update failed:\n%{error}"
+
+# Status bar
+status.chars_lines: "%{chars} chars / %{lines} lines"
+status.encoding: "UTF-8"
+
+# Update UI
+update.available_button: "↑ %{version}"
+update.available_tooltip: "Update to the new version %{version}"
+update.downloading: "Downloading update…"
